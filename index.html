@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Fixed Catalyst | Payload Auto-Fixer</title>
+    <meta name="theme-color" content="#050505">
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons: Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        :root {
+            --bg-color: #050505;
+            --card-bg: #0a0a0a;
+            --input-bg: #0f0f0f;
+            --primary: #00ff41;
+            --primary-dim: #008f24;
+            --text-main: #e0e0e0;
+            --text-muted: #888888;
+            --border: #1f1f1f;
+            --radius: 8px;
+            --font-ui: 'Inter', sans-serif;
+            --font-code: 'JetBrains Mono', monospace;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            -webkit-tap-highlight-color: transparent; 
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-ui);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* HEADER - 2 LINES ONLY */
+        header {
+            text-align: center;
+            margin-bottom: 10px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h1 {
+            font-family: var(--font-code);
+            font-size: 1.4rem;
+            color: var(--primary);
+            letter-spacing: 2px;
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin: 2px 0 0 0;
+            font-weight: 400;
+        }
+
+        /* STATUS BAR */
+        #statusText {
+            font-size: 0.75rem;
+            font-family: var(--font-code);
+            text-align: center;
+            padding: 6px;
+            margin-bottom: 8px;
+            border-radius: var(--radius);
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            min-height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* CARDS */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* INPUTS */
+        textarea, input, select {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            font-family: var(--font-code);
+            font-size: 0.85rem;
+            padding: 10px;
+            border-radius: var(--radius);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus, input:focus, select:focus {
+            border-color: var(--primary);
+        }
+
+        textarea { 
+            height: 140px; 
+            resize: none; 
+            color: var(--primary);
+            line-height: 1.4;
+        }
+
+        textarea::placeholder { 
+            color: #333; 
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23888' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 30px;
+        }
+
+        /* BUTTONS */
+        button {
+            border: none;
+            outline: none;
+            cursor: pointer;
+            font-family: var(--font-ui);
+            font-weight: 600;
+            border-radius: var(--radius);
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 0.85rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #000;
+            width: 100%;
+            padding: 12px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary:active { 
+            transform: scale(0.98); 
+            background: var(--primary-dim); 
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 8px 12px;
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--text-muted);
+        }
+        
+        .btn-clear { 
+            color: #ff3333; 
+            background: transparent; 
+            font-size: 0.75rem; 
+            padding: 4px 8px; 
+        }
+
+        .btn-clear:hover {
+            background: rgba(255, 51, 51, 0.1);
+        }
+
+        /* OPTIONS GRID */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .option-btn {
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 10px;
+            text-align: left;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-radius: var(--radius);
+        }
+
+        .option-btn.active { 
+            border-color: var(--primary); 
+            color: var(--primary); 
+        }
+
+        /* ARSENAL */
+        .arsenal { 
+            display: flex; 
+            gap: 6px; 
+            overflow-x: auto; 
+            padding-bottom: 4px;
+            scrollbar-width: none;
+        }
+        
+        .arsenal::-webkit-scrollbar {
+            display: none;
+        }
+
+        .arsenal-btn {
+            min-width: 44px; 
+            height: 40px;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            font-family: var(--font-code);
+            font-size: 0.9rem;
+            border-radius: var(--radius);
+            flex-shrink: 0;
+        }
+
+        .arsenal-btn:active { 
+            background: var(--primary); 
+            color: #000; 
+        }
+
+        /* INPUT ROW */
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .input-group label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .input-group input {
+            padding: 8px;
+        }
+
+        /* ACTION BUTTON */
+        .action-btn {
+            margin-top: 4px;
+        }
+
+        /* UTILITY CLASSES */
+        .text-green-400 { color: var(--primary); }
+        .text-red-400 { color: #ff3333; }
+        .text-yellow-400 { color: #fbbf24; }
+        .text-blue-400 { color: #3b82f6; }
+        .text-purple-400 { color: #a855f7; }
+        .text-gray-400 { color: var(--text-muted); }
+
+        .text-xs { font-size: 0.75rem; }
+        .font-mono { font-family: var(--font-code); }
+
+        /* RESPONSIVE */
+        @media (max-width: 380px) {
+            h1 { font-size: 1.2rem; }
+            .options-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- HEADER - 2 LINES ONLY -->
+        <header>
+            <h1>FIXED CATALYST</h1>
+            <p class="subtitle">Payload Auto-Fixer & Enhancer</p>
+        </header>
+
+        <!-- STATUS BAR -->
+        <div id="statusText">Ready. Paste payload to start.</div>
+
+        <!-- INPUT SECTION -->
+        <div class="card">
+            <div class="label">
+                <span>Raw Payload</span>
+                <button class="btn-clear" onclick="clearInput()">
+                    <i class="ph ph-trash"></i> Clear
+                </button>
+            </div>
+            <textarea id="inputPayload" placeholder="Paste payload mentah disini..."></textarea>
+            <button class="btn-secondary" style="width:100%" onclick="fixPayload()">
+                <i class="ph ph-wrench"></i> Auto-Fix Syntax
+            </button>
+        </div>
+
+        <!-- ENHANCER SETTINGS -->
+        <div class="card">
+            <div class="label">Enhancer Settings</div>
+            
+            <div class="input-group">
+                <label>Category</label>
+                <select id="payloadCategory">
+                    <option value="blank_andro">Blank Android</option>
+                    <option value="crash_andro">Crash Android</option>
+                    <option value="delay_hard">Delay Hard</option>
+                    <option value="bulldozer">Bulldozer</option>
+                    <option value="force_ios">iOS Force Close</option>
+                    <option value="crash_ios">iOS Crash</option>
+                </select>
+            </div>
+
+            <div class="input-row">
+                <div class="input-group">
+                    <label>Loop Count</label>
+                    <input type="number" id="loopCount" value="500" placeholder="Jml Loop">
+                </div>
+                <div class="input-group">
+                    <label>Base Text</label>
+                    <input type="text" id="baseText" value="Auto" placeholder="Prefix">
+                </div>
+            </div>
+        </div>
+
+        <!-- ARSENAL -->
+        <div class="card">
+            <div class="label">Arsenal (Click to Select)</div>
+            <div class="arsenal">
+                <button class="arsenal-btn" onclick="setCustomChar('꧀')" title="Amba1">꧀</button>
+                <button class="arsenal-btn" onclick="setCustomChar('ꦾ')" title="Amba2">ꦾ</button>
+                <button class="arsenal-btn" onclick="setCustomChar('ោ៝')" title="Cursed">ោ៝</button>
+                <button class="arsenal-btn" onclick="setCustomChar('ြ')" title="iOS Kill">ြ</button>
+            </div>
+            <input type="text" id="customChar" placeholder="Custom Character (Optional)" style="margin-top:6px;">
+        </div>
+
+        <!-- ACTION BUTTON -->
+        <button class="btn-primary action-btn" onclick="injectPayload()">
+            <i class="ph ph-lightning"></i> Inject Payload Sekarang
+        </button>
+
+        <!-- OUTPUT SECTION -->
+        <div class="card">
+            <div class="label">
+                <span>Result</span>
+                <button class="btn-secondary" style="padding:4px 8px; font-size:0.7rem;" onclick="copyResult()">
+                    <i class="ph ph-copy"></i> Copy
+                </button>
+            </div>
+            <textarea id="outputPayload" readonly placeholder="Hasil fix akan muncul disini..."></textarea>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // Register Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js')
+                .then(() => console.log('Service Worker Registered'))
+                .catch(err => console.log('SW Error:', err));
+        }
+        
+        // Helper untuk clear input
+        function clearInput() {
+            const inputEl = document.getElementById('inputPayload');
+            const outputEl = document.getElementById('outputPayload');
+            if (inputEl) inputEl.value = '';
+            if (outputEl) outputEl.value = '';
+            updateStatus("Input Cleared", "text-gray-400");
+        }
+    </script>
+</body>
+</html>
